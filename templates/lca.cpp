@@ -9,6 +9,7 @@ struct LCATree {
     vector<int> lift;
     LCATree(vector<vector<int>> &adj, int root = 0) : children(adj.size()), parent(adj.size()), depth(adj.size()), lift(adj.size()) {
         vector<int> anc;
+        parent[root] = root;
         lift[root] = root;
         build(adj, anc, root);
     }
@@ -39,5 +40,9 @@ struct LCATree {
             b = skip ? lift[b] : parent[b];
         }
         return a;
+    }
+
+    int dist(int a, int b) {
+        return depth[a] + depth[b] - depth[lca(a,b)] * 2;
     }
 };
