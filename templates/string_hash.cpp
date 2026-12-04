@@ -1,27 +1,79 @@
-using h_t = uint64_t;
-uint64_t seed;
+#include <stdint.h>
+#include <random>
+#include <unordered_map>
+#include <chrono>
+
+using namespace std;
+using ull = uint64_t;
+using ll = int64_t;
+
+// STANDARD STRING HASH
+ull seed;
 hash<std::string> hasher;
-unordered_map<uint64_t, string> col;
+unordered_map<ull, string> col;
 
 // set seed
 void shseed() {
-  mt19937_64 rng(time(0));
-  seed = rng();
+	mt19937_64 rng(time(0));
+	seed = rng();
 }
 
 // hash string
-uint64_t sh(const string &s) {
-    uint64_t h = 3ULL | (seed ^ (uint64_t)hasher(s));
+ull sh(const string &s) {
+	ull h = 3ULL | (seed ^ (ull)hasher(s));
     
     // uncomment to check for collisions
     // auto it = col.find(h);
     // if (it == col.end()) col[h] = s;
     // else assert(it->second == s);
-
+	
     return h;
 }
 
+// ROLLING STRING HASH
+
+// rolling prefix hash
+// https://codeforces.com/blog/entry/60445
+// rh_p(true) to reroll p in case of collisions
+const ull HASH_MOD = 1000000007;
+ull rh_p(bool reseed = false) {
+	static mt19937_64 rng(chrono::high_resolution_clock::now().time_since_epoch().count());
+	static ull p = 0;
+	if (!p || reseed) {
+		p = uniform_int_distribution<ull>(256, HASH_MOD-2)(rng);
+	}
+	return p;
+};
+
+// push back
+ull rh_push(ull hash, ull c) {
+	return (hash * rh_p() + c) % HASH_MOD;
+};
+
+// pop back
+ull rh_pop(ull hash, ull c) {
+	ull p = rh_p();
+	static ull lastP = 0;
+	static ull invP = 0;
+	if (p != lastP) { // invmod
+		lastP = p;
+		invP = 1;
+		ull ex = HASH_MOD-2;
+		while (ex > 0) {
+			if ((ex & 1) == 1) {
+				invP = (invP * p) % HASH_MOD;
+			}
+			p = (p * p) % HASH_MOD;
+			ex >>= 1;
+		}
+	}
+	return ((hash + HASH_MOD - c) * invP) % HASH_MOD;
+}
+
+// SUFFIX ARRAY
+
 // suffix array on hash type
+using h_t = ull;
 typedef pair<ll, int> pli;
 using vi = vector<int>;
 struct SuffixArray {
