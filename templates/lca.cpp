@@ -2,37 +2,57 @@
 
 using namespace std;
 
+// lca binary lifting structure with O(n) space, O(lg(n)) queries, O(1) additions
+// lift calc based on https://codeforces.com/blog/entry/74847
+
+// lca techniques:
+// incrementing values over path and tracking sum/min/max/etc:
+//   track accumulated value on both lift and parent edges, change jump and lca skip ternaries to update this value
+//   static? combine at end
+//   dynamic? store which lift edges go over each node
+//   node instead of edge? over edges exclude endpoints, track nodes visited separately, node val instead of parent edge val
+// lca(a,b) with tree rooted on arbitrary root r: max depth node of lca(a,r), lca(b,r), lca(a,b)
+//                                                only unique one is answer, so xor them: https://stackoverflow.com/questions/25371865/find-multiple-lcas-in-unrooted-tree
+// lca of all nodes having value: use euler tour + segtree
+// can use jump to find node k above in O(lg(n)), which can be used to find kth node on path between a and b
+
 struct LCATree {
-    vector<vector<int>> children;
     vector<int> parent;
     vector<int> depth;
     vector<int> lift;
-    LCATree(vector<vector<int>> &adj, int root = 0) : children(adj.size()), parent(adj.size()), depth(adj.size()), lift(adj.size()) {
-        vector<int> anc;
+    LCATree(vector<vector<int>> &adj, int root = 0) : parent(adj.size()), depth(adj.size()), lift(adj.size()) {
         parent[root] = root;
         lift[root] = root;
-        build(adj, anc, root);
+        depth[root] = 0;
+        build(adj, root);
     }
 
-    void build(vector<vector<int>> &adj, vector<int> &anc, int curr) {
-        depth[curr] = (int)anc.size();
-        anc.push_back(curr);
-        int jump = anc[(int)anc.size() - ((depth[curr] + 1) & (-depth[curr] - 1))];
+    inline int getLift(int curr) {
+        int j = lift[curr];
+        int jj = lift[j];
+        return depth[curr] - depth[j] == depth[j] - depth[jj] ? jj : curr;
+    }
+
+    inline int jump(int curr, int targetDepth) {
+        return depth[lift[curr]] >= targetDepth ? lift[curr] : parent[curr];
+    }
+
+    void build(vector<vector<int>> &adj, int curr) {
+        int l = getLift(curr);
         for (int next : adj[curr]) {
             if (next == parent[curr]) continue;
 
-            children[curr].push_back(next);
             parent[next] = curr;
-            lift[next] = jump;
-            build(adj, anc, next);
+            lift[next] = l;
+            depth[next] = depth[curr] + 1;
+            build(adj, next);
         }
-        anc.pop_back();
     }
 
     int lca(int a, int b) {
         if (depth[a] > depth[b]) swap(a, b);
         while (depth[b] > depth[a]) {
-            b = depth[lift[b]] >= depth[a] ? lift[b] : parent[b];
+            b = jump(b, depth[a]);
         }
         while (a != b) {
             bool skip = lift[a] != lift[b];
@@ -42,7 +62,37 @@ struct LCATree {
         return a;
     }
 
+    int lca(int a, int b, int root) {
+        return lca(a,b) ^ lca(a,root) ^ lca(b,root);
+    }
+
     int dist(int a, int b) {
         return depth[a] + depth[b] - depth[lca(a,b)] * 2;
+    }
+
+    int kAbove(int curr, int k) {
+        assert(k >= 0 && k <= depth[curr]);
+        int td = depth[curr] - k;
+        while (depth[curr] > td) curr = jump(curr, td);
+        return curr;
+    }
+
+    int kthOnPath(int a, int b, int k) {
+        int c = lca(a,b);
+        int da = depth[a] - depth[c];
+        int db = depth[b] - depth[c];
+        assert(k >= 0 && k <= da + db);
+        return k == da ? c : k < da ? kAbove(a,k) : kAbove(b, da + db - k);
+    }
+
+    // dynamic
+
+    LCATree() : parent(1), depth(1), lift(1) {}
+
+    int addChild(int curr) {
+        parent.push_back(curr);
+        lift.push_back(getLift(curr));
+        depth.push_back(depth[curr] + 1);
+        return parent.size()-1;
     }
 };
