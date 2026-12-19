@@ -41,7 +41,7 @@ class SegTree {
 public:
 
     SegTree(int size) {
-        --size;
+        size = max(size-1, 0);
         int n = 1;
         while (size) {
             n <<= 1;
