@@ -2,6 +2,8 @@
 
 using namespace std;
 
+// idea: add "lift" edges that skip a portion of the ancestor path to enable path traversal in logn time (similar to HLD)
+
 // lca binary lifting structure with O(n) space, O(lg(n)) queries, O(1) additions
 // lift calc based on https://codeforces.com/blog/entry/74847
 
@@ -9,7 +11,7 @@ using namespace std;
 // incrementing values over path and tracking sum/min/max/etc:
 //   track accumulated value on both lift and parent edges, change jump and lca skip ternaries to update this value
 //   static? combine at end
-//   dynamic? store which lift edges go over each node (note: this can be n^2 worst case by having chain + fan tree, use HLD instead)
+//   dynamic? store which lift edges go over each node (note: this can be n^2 worst case by having chain + fan tree, use HLD instead or just add root nodes until it passes since shift of 1 invalides a case)
 //   node instead of edge? over edges exclude endpoints, track nodes visited separately, node val instead of parent edge val
 // lca(a,b) with tree rooted on arbitrary root r: max depth node of lca(a,r), lca(b,r), lca(a,b)
 //                                                only unique one is answer, so xor them: https://stackoverflow.com/questions/25371865/find-multiple-lcas-in-unrooted-tree
