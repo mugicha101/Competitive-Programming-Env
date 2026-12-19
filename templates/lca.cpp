@@ -9,7 +9,7 @@ using namespace std;
 // incrementing values over path and tracking sum/min/max/etc:
 //   track accumulated value on both lift and parent edges, change jump and lca skip ternaries to update this value
 //   static? combine at end
-//   dynamic? store which lift edges go over each node
+//   dynamic? store which lift edges go over each node (note: this can be n^2 worst case by having chain + fan tree, use HLD instead)
 //   node instead of edge? over edges exclude endpoints, track nodes visited separately, node val instead of parent edge val
 // lca(a,b) with tree rooted on arbitrary root r: max depth node of lca(a,r), lca(b,r), lca(a,b)
 //                                                only unique one is answer, so xor them: https://stackoverflow.com/questions/25371865/find-multiple-lcas-in-unrooted-tree
