@@ -11,6 +11,7 @@ using namespace std;
 //  - exclude lca from queries
 // note: a is the LCA of original a and b by end of query
 // note: for point updates, can either query(stqs,a,a) or update segTree[heavyRoot[a]][heavyOff[a]]
+// note: can compress to 1 segtree by assigning each chain a range of indices
 
 struct HLD {
     vector<int> parent;
@@ -19,11 +20,11 @@ struct HLD {
     vector<int> heavyOff;
     vector<int> heavySize;
 
-    HLD(vector<vector<int>> &adj) : parent(adj.size()), depth(adj.size()), heavyRoot(adj.size()), heavyOff(adj.size()), heavySize(adj.size()) {
-        parent[0] = 0;
+    HLD(vector<vector<int>> &adj, int root = 0) : parent(adj.size()), depth(adj.size()), heavyRoot(adj.size()), heavyOff(adj.size()), heavySize(adj.size()) {
+        parent[root] = root;
         iota(heavyRoot.begin(), heavyRoot.end(), 0);
-        build(adj, 0);
-        merge(adj, 0, true);
+        build(adj, root);
+        merge(adj, root, true);
     }
 
     int build(vector<vector<int>> &adj, int curr) {
