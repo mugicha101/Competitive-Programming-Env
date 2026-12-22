@@ -4,6 +4,8 @@
 
 Non-KACTL Fenwick Tree (faster than segtree, need to figure out all the ops it can do)
 
+Lazy Propagation Segment Tree (and refactor existing Segment Tree, Lazy Segment Tree)
+
 Splay Tree
 
 Link Cut Tree
