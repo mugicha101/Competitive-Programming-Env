@@ -168,3 +168,38 @@ bool segsIntersect(pair<T,T> a, pair<T,T> b, pair<T,T> c, pair<T,T> d) {
     CT cd = cross(a,b,d);
     return (ca == 0 && on(c,d,a)) || (cb == 0 && on(c,d,b)) && (cc == 0 || on(a,b,c)) || (cd == 0 && on(a,b,d)) || ((cc > 0 ^ cd > 0) && (ca > 0 ^ cb > 0));
 }
+
+// dist squared from point to closest point on edge of simple poly (negative if inside poly)
+// poly given ccw or cw
+// T = input integer type, CT = calculation int type (should be double T), F = floating point type
+template<typename T, typename CT = i128, typename F = ld>
+F pip(const vector<pair<T,T>> &poly, pair<T,T> p) {
+    F res = numeric_limits<F>::max();
+    int w = 0;
+    for (int i = 0; i < poly.size(); ++i) {
+        const auto &a = i ? poly[i-1] : poly.back();
+        const auto &b = poly[i];
+
+        // translate by -a
+        CT dx = (CT)b.first - a.first, dy = (CT)b.second - a.second;
+        CT px = (CT)p.first - a.first, py = (CT)p.second - a.second;
+        CT ds = dx * dx + dy * dy;
+        if (ds == 0) continue; // duplicate point
+
+        // figure out side point is on
+        CT cross = dx * py - dy * px;
+        CT dot = px * dx + py * dy;
+        if (cross == 0 && dot >= 0 && dot <= ds) return 0.L; // on polygon
+
+        // update winding number using pre-translated a,b,p
+        w += (cross > 0 && a.second <= p.second && p.second < b.second);
+        w -= (cross < 0 && b.second <= p.second && p.second < a.second);
+
+        // get dist to projection point q (floating point)
+        F qm = (F)clamp(dot, (CT)0, ds) / ds;
+        F rx = qm * dx - px;
+        F ry = qm * dy - py;
+        res = min(res, rx * rx + ry * ry);
+    }
+    return w ? -res : res;
+}
