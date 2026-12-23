@@ -166,7 +166,7 @@ bool segsIntersect(pair<T,T> a, pair<T,T> b, pair<T,T> c, pair<T,T> d) {
     CT cb = cross(c,d,b);
     CT cc = cross(a,b,c);
     CT cd = cross(a,b,d);
-    return (ca == 0 && on(c,d,a)) || (cb == 0 && on(c,d,b)) && (cc == 0 || on(a,b,c)) || (cd == 0 && on(a,b,d)) || ((cc > 0 ^ cd > 0) && (ca > 0 ^ cb > 0));
+    return (ca == 0 && on(c,d,a)) || (cb == 0 && on(c,d,b)) || (cc == 0 && on(a,b,c)) || (cd == 0 && on(a,b,d)) || ((cc > 0 ^ cd > 0) && (ca > 0 ^ cb > 0));
 }
 
 // dist squared from point to closest point on edge of simple poly (negative if inside poly)
