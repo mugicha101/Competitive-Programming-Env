@@ -231,3 +231,14 @@ int pip(const vector<pair<T,T>> &poly, pair<T,T> p) {
     }
     return w ? 1 : -1;
 }
+
+// returns polygon area * 2 with shoelace
+// works with ints and non-convex
+template<typename T>
+__int128_t polyArea(const vector<pair<T,T>> &poly) {
+    __int128_t a = (__int128_t)poly.back().first * poly.front().second - (__int128_t)poly.front().first * poly.back().second;
+    for (int i = 0; i+1 < poly.size(); ++i) {
+        a += (__int128_t)poly[i].first * poly[i+1].second - (__int128_t)poly[i+1].first * poly[i].second;
+    }
+    return a < 0 ? -a : a;
+}
