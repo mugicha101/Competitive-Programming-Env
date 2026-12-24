@@ -53,6 +53,7 @@ struct BCC {
 };
 
 // finds strongly connected components (SCCs) on directed graphs
+// descendant SCCs have smaller ids than predecessor SCCs
 
 struct SCC {
     int n;
