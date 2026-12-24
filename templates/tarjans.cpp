@@ -1,50 +1,6 @@
 #include <bits/stdc++.h>
 using namespace std;
 
-    // R=1, B=0
-    // each participant needs at least 2 guesses satisfied, denoted as A, B, C
-    // if !A, then we know B and C
-    // thus !A -> B, !A -> C
-    // if !A -> A and A -> !A then not satsifiable, otherwise is satisfiable
-    // solved with SCC
-
-    // to figure out assignment: guess A=1, if causes rest to become unsatisfiable then A=0
-
-    auto id = [](int x, bool val) {
-        return x * 2 + val;
-    };
-    auto neg = [](int x) {
-        return x ^ 1;
-    };
-    vector<vector<bool>> adj(k*2, vector<bool>(k*2));
-    for (int i = 0; i < n; ++i) {
-        int a, b, c;
-        char av, bv, cv;
-        cin >> a >> av >> b >> bv >> c >> cv;
-
-        int ai = id(a, av == 'R'), bi = id(b, bv == 'R'), ci = id(c, cv == 'R');
-        adj[neg(ai)][bi] = true;
-        adj[neg(ai)][ci] = true;
-        adj[neg(bi)][ai] = true;
-        adj[neg(bi)][ci] = true;
-        adj[neg(ci)][ai] = true;
-        adj[neg(ci)][bi] = true;
-    }
-
-    for (int k = 0; k < k*2; ++k) {
-        for (int i = 0; i < k*2; ++i) {
-            if (!adj[i][k]) continue;
-            for (int j = 0; j < k*2; ++j) {
-                if (adj[k][j]) adj[i][j] = true;
-            }
-        }
-    }
-    bool sat = true;
-    for (int i = 0; sat && i < k*2; ++i) {
-        sat = !adj[i][neg(i)];
-    }
-
-
 // finds biconnected components (BCCs), articulation points, and bridges on undirected graphs
 // BCC: any maximally sized connected subgraph where can go from any node to any other node in 2 non-overlapping paths (excluding endpoints)
 // articulation point: any node where its removal disconnects the graph
