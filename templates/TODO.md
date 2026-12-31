@@ -56,8 +56,6 @@ Parallel Binary Search
 
 Segment Tree Beats
 
-Centroid Decomposition
-
 Aliens Trick / Lagrangian Relaxation
 
 Dynamic Convex Hull Trick
