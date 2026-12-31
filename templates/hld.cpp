@@ -12,6 +12,7 @@ using namespace std;
 // note: a is the LCA of original a and b by end of query
 // note: for point updates, can either query(stqs,a,a) or update segTree[heavyRoot[a]][heavyOff[a]]
 // note: can compress to 1 segtree by assigning each chain a range of indices
+// note: MLE can happen if invalid tree (e.g. graph disconnected)
 
 struct HLD {
     vector<int> parent;
@@ -78,3 +79,29 @@ struct HLD {
         }
     }
 };
+
+// example of single segtree optimization:
+void example() {
+    int n, q; cin >> n >> q;
+    vector<vector<int>> adj;
+    for (int i = 1; i < n; ++i) {
+        int a, b; cin >> a >> b; --a; --b;
+        adj[a].push_back(b);
+        adj[b].push_back(a);
+    }
+
+    HLD hld(adj);
+    SegTree st(n);
+    vector<int> hoff(n);
+    for (int i = 0; i+1 < n; ++i) {
+        hoff[i+1] = hoff[i] + hld.heavySize[i];
+    }
+    vector<array<int,3>> stqs;
+    while (q--) {
+        int a, b; cin >> a >> b;
+        hld.query(stqs, a, b, false);
+        for (auto [i, sa, sb] : stqs) {
+            st.query(hoff[i] + sa, hoff[i] + sb);
+        }
+    }
+}
