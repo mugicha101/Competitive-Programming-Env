@@ -19,7 +19,10 @@ struct BCC {
         low[curr] = disc[curr] = ++time;
         int desc = 0;
         for (int next : adj[curr]) {
-            if (next == parent) continue;
+            if (next == parent) {
+                parent = -1;
+                continue;
+            }
 
             if (disc[next]) {
                 low[curr] = min(low[curr], disc[next]);
